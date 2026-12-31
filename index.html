@@ -2,6 +2,7 @@
 <html lang="pl">
 <head>
   <meta charset="UTF-8">
+  <title>SCP:LC — Łączenie z serwerem</title>
   <style>
     html, body {
       width: 100%;
@@ -11,8 +12,100 @@
       overflow: hidden;
       background: #0b0b0d url("bg.jpg") center center no-repeat;
       background-size: cover;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+
+    #join-overlay {
+      display: none;
+      width: 100%;
+      height: 100%;
+      align-items: center;
+      justify-content: center;
+      background: rgba(11, 11, 13, 0.58);
+      backdrop-filter: blur(4px);
+    }
+
+    .card {
+      background: rgba(20, 21, 26, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      padding: 28px 34px;
+      text-align: center;
+      color: #f2f3f5;
+      max-width: 420px;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
+    }
+
+    .card h2 {
+      margin: 0 0 10px;
+      font-size: 22px;
+    }
+
+    .card p {
+      margin: 0 0 18px;
+      color: #b5bac1;
+      font-size: 14px;
+    }
+
+    .btn {
+      display: inline-block;
+      padding: 12px 24px;
+      background: #23a55a;
+      color: #fff;
+      text-decoration: none;
+      font-weight: 600;
+      border-radius: 8px;
+      transition: background 0.15s;
+    }
+
+    .btn:hover {
+      background: #1d8a4b;
+    }
+
+    .cmd {
+      margin-top: 16px;
+      padding: 8px 12px;
+      background: rgba(0, 0, 0, 0.4);
+      border-radius: 6px;
+      font-family: Consolas, monospace;
+      font-size: 13px;
+      color: #dbdee1;
+      user-select: all;
     }
   </style>
 </head>
-<body></body>
+<body>
+  <div id="join-overlay">
+    <div class="card">
+      <h2>Łączenie z serwerem GMod...</h2>
+      <p>Jeśli Steam nie otworzył się automatycznie, kliknij przycisk poniżej.</p>
+      <a id="join-btn" class="btn" href="#">Dołącz do serwera</a>
+      <div id="join-cmd" class="cmd"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var SERVER_ADDR = "TWOJE_IP:27015";
+      var SERVER_PASS = ""; // zostaw puste, jesli serwer nie ma hasla
+
+      var search = window.location.search || "";
+      var hasJoin = /(?:^\?|&)join(?:=|&|$)/i.test(search);
+      var isGMod = /gmod|awesomium/i.test(navigator.userAgent || "") ||
+                   /(?:^\?|&)(steamid|mapname)=/i.test(search);
+
+      if (!hasJoin || isGMod) return;
+
+      var steamUrl = "steam://connect/" + SERVER_ADDR +
+        (SERVER_PASS ? "/" + encodeURIComponent(SERVER_PASS) : "");
+
+      document.getElementById("join-btn").href = steamUrl;
+      document.getElementById("join-cmd").textContent =
+        "connect " + SERVER_ADDR + (SERVER_PASS ? "; password " + SERVER_PASS : "");
+      document.getElementById("join-overlay").style.display = "flex";
+
+      window.location.href = steamUrl;
+    })();
+  </script>
+</body>
 </html>
